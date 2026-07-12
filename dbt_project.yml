@@ -1,0 +1,39 @@
+name: 'rosecity_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'rosecity_analytics'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  raw_encounters_path: "data_raw/raw_encounters.csv"
+
+models:
+  rosecity_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  rosecity_analytics:
+    +schema: raw
+    raw:
+      raw_providers_extract1:
+        +column_types:
+          npi: varchar
+      raw_providers_extract2:
+        +column_types:
+          npi: varchar

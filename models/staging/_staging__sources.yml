@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: main_raw
+    description: >
+      Raw extract layer. raw_encounters is an external file source (a
+      stand-in for a warehouse stage / Snowflake external table pointing at
+      a landed EHR export) rather than a dbt seed, since seeds are meant
+      for small reference data, not a 4,500+ row fact extract.
+    tables:
+      - name: raw_encounters
+        meta:
+          external_location: "{{ var('raw_encounters_path') }}"
+        description: Raw encounter-level extract, one row per encounter per extract batch.
+        columns:
+          - name: encounter_id
+            description: Source system encounter identifier. Not guaranteed unique across batches — see stg_encounters for dedup logic.
+          - name: extract_batch_date
+            description: The date this extract batch was pulled. Used as the incremental watermark for fact_encounter.

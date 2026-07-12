@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: stg_specialties
+    description: Cleaned specialty reference data, one row per specialty_id.
+    columns:
+      - name: specialty_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_locations
+    description: Cleaned location reference data, one row per location_id.
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_providers
+    description: Cleaned current-state provider extract, one row per npi.
+    columns:
+      - name: npi
+        data_tests:
+          - unique
+          - not_null
+      - name: specialty_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_specialties')
+                field: specialty_id
+      - name: primary_location_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_locations')
+                field: location_id
+
+  - name: stg_providers_snapshot_source
+    description: >
+      Parameterized provider-cleaning model driving the SCD2 snapshot demo.
+      Controlled by the `provider_extract` var; defaults to extract1.
+    columns:
+      - name: npi
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_encounters
+    description: Cleaned, deduplicated encounter extract (latest batch wins per encounter_id).
+    columns:
+      - name: encounter_id
+        data_tests:
+          - unique
+          - not_null
+      - name: specialty_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_specialties')
+                field: specialty_id
+      - name: location_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_locations')
+                field: location_id

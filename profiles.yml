@@ -1,0 +1,7 @@
+rosecity_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: rosecity.duckdb
+      threads: 4

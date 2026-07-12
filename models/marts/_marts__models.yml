@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: dim_specialty
+    description: One row per specialty.
+    columns:
+      - name: specialty_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_location
+    description: One row per clinic/surgery location.
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_provider
+    description: Current-state provider dimension. See snapshots/provider_snapshot.sql for history.
+    columns:
+      - name: provider_key
+        data_tests:
+          - unique
+          - not_null
+      - name: npi
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_encounter
+    description: One row per encounter, incrementally loaded on extract_batch_date, merged on encounter_id.
+    columns:
+      - name: encounter_id
+        data_tests:
+          - unique
+          - not_null
+      - name: units
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              config:
+                severity: warn
+                # Negative units showed up in the raw extract (see
+                # scripts/generate_raw_sources.py). Deliberately not
+                # dropped or clamped in staging — a real extract issue
+                # like this should be visible, not silently patched. This
+                # test surfaces it as a warning without blocking the build.
+      - name: encounter_type
+        data_tests:
+          - accepted_values:
+              values: ['Imaging', 'Office', 'Procedure', 'Surgery', 'Telehealth']
